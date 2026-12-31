@@ -98,7 +98,7 @@ func _build_player() -> void:
 	add_child(player)
 	var visual := Node3D.new()
 	player.add_child(visual)
- 	_make_noob(visual)
+	_make_noob(visual)
 	var weapon_path := "res://assets/3d/ak-47.glb"
 	if ResourceLoader.exists(weapon_path):
 		var weapon_scene := load(weapon_path) as PackedScene
