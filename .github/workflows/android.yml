@@ -6,23 +6,53 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3
     steps:
-      - uses: actions/checkout@v4
-      - name: Prepare export templates
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-mono: false
+          include-templates: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+
+      - name: Configure Godot Android SDK
         run: |
-          mkdir -p ~/.config/godot
-          godot --headless --editor --quit --path .
-      - name: Export Android APK
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Validate project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export APK
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/NoobCity-debug.apk
-      - name: Upload APK
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NoobCity-Android-APK
           path: build/NoobCity-debug.apk
           if-no-files-found: error
+          retention-days: 14
