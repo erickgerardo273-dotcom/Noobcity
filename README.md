@@ -21,3 +21,10 @@ Prototipo inicial: ciudad procedural low-poly, cámara en tercera persona, movim
 - Botón **ENTRAR / SALIR**: cambiar entre personaje y Corvette.
 - Botón **NOOB**: reaparecer como personaje.
 - Botón **ACCIÓN**: acción arcade ficticia (sin contenido realista).
+
+
+## Prototipo web
+
+Hay una versión jugable de navegador en [`web/index.html`](web/index.html), basada en Three.js. Para ejecutarla con los modelos GLB, coloca los tres modelos en `web/assets/3d/` (ver [`web/README.md`](web/README.md)). También se mantiene el proyecto nativo Godot para el port Android; `scripts/game.gd` ya intenta cargar los GLB desde `assets/3d/` cuando estén presentes y usa figuras provisionales si faltan.
+
+**Importante:** los modelos GLB no están confirmados todavía en el árbol de GitHub. El paquete ZIP adjunto contiene el HTML y los tres modelos completos; hay que copiar `assets/3d/` a la carpeta `web/assets/3d/` y a `assets/3d/` del proyecto Godot antes de compilar el APK.
