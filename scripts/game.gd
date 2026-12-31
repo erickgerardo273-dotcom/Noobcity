@@ -10,6 +10,7 @@ var move_input := Vector2.ZERO
 var joystick_touch := -1
 var joystick_center := Vector2.ZERO
 var status_label: Label
+var weapon: Node3D
 
 func _ready() -> void:
 	randomize()
@@ -66,6 +67,14 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInsta
 	return instance
 
 func _make_noob(parent: Node3D) -> void:
+	var model_path := "res://assets/3d/roblox-noob.glb"
+	if ResourceLoader.exists(model_path):
+		var packed := load(model_path) as PackedScene
+		if packed:
+			var model := packed.instantiate()
+			model.scale = Vector3.ONE * 1.4
+			parent.add_child(model)
+			return
 	_part(parent, Vector3(0, 1.45, 0), Vector3(0.8, 0.8, 0.8), Color(1, 0.82, 0.12))
 	_part(parent, Vector3(0, 0.65, 0), Vector3(0.85, 1.1, 0.45), Color(0.15, 0.38, 0.9))
 	_part(parent, Vector3(-0.25, -0.15, 0), Vector3(0.3, 0.65, 0.35), Color(0.12, 0.2, 0.65))
@@ -89,7 +98,16 @@ func _build_player() -> void:
 	add_child(player)
 	var visual := Node3D.new()
 	player.add_child(visual)
-	_make_noob(visual)
+ 	_make_noob(visual)
+	var weapon_path := "res://assets/3d/ak-47.glb"
+	if ResourceLoader.exists(weapon_path):
+		var weapon_scene := load(weapon_path) as PackedScene
+		if weapon_scene:
+			weapon = weapon_scene.instantiate()
+			weapon.scale = Vector3.ONE * 0.35
+			weapon.position = Vector3(0.55, 1.15, -0.3)
+			visual.add_child(weapon)
+			weapon.visible = false
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.height = 2.0
@@ -101,11 +119,20 @@ func _build_car() -> void:
 	car = CharacterBody3D.new()
 	car.position = Vector3(5, 0.7, 5)
 	add_child(car)
-	_part(car, Vector3(0, 0.55, 0), Vector3(2.2, 0.7, 4.5), Color(0.82, 0.08, 0.06))
-	_part(car, Vector3(0, 1.12, -0.15), Vector3(1.65, 0.65, 2.1), Color(0.12, 0.18, 0.22))
-	for x in [-1.0, 1.0]:
-		for z in [-1.45, 1.45]:
-			_part(car, Vector3(x, 0.25, z), Vector3(0.42, 0.5, 0.7), Color(0.04, 0.04, 0.04))
+	var car_path := "res://assets/3d/corvette_stingray.glb"
+	if ResourceLoader.exists(car_path):
+		var packed := load(car_path) as PackedScene
+		if packed:
+			var model := packed.instantiate()
+			model.scale = Vector3.ONE
+			car.add_child(model)
+	else:
+		_part(car, Vector3(0, 0.55, 0), Vector3(2.2, 0.7, 4.5), Color(0.82, 0.08, 0.06))
+	if not ResourceLoader.exists(car_path):
+		_part(car, Vector3(0, 1.12, -0.15), Vector3(1.65, 0.65, 2.1), Color(0.12, 0.18, 0.22))
+		for x in [-1.0, 1.0]:
+			for z in [-1.45, 1.45]:
+				_part(car, Vector3(x, 0.25, z), Vector3(0.42, 0.5, 0.7), Color(0.04, 0.04, 0.04))
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(2.2, 1.5, 4.5)
@@ -142,7 +169,11 @@ func _build_ui() -> void:
 	panel.add_child(hint)
 	_add_button(panel, "NOOB", Vector2(-170, 24), func(): _respawn())
 	_add_button(panel, "ENTRAR / SALIR", Vector2(-190, 88), func(): _toggle_car())
-	_add_button(panel, "ACCIÓN", Vector2(-170, 152), func(): status_label.text = "¡Acción arcade ficticia!")
+	_add_button(panel, "ACCIÓN", Vector2(-170, 152), func():
+		if weapon:
+			weapon.visible = not weapon.visible
+		status_label.text = "Objeto equipado" if weapon and weapon.visible else "Acción arcade ficticia"
+	)
 	var pad := ColorRect.new()
 	pad.color = Color(0.05, 0.05, 0.08, 0.38)
 	pad.position = Vector2(35, -205)
